@@ -1,0 +1,29 @@
+# Tema "céu": tons de azul, claro e escuro (o usuário pode alternar nas configurações)
+
+[theme]
+showWidgetBorder = true
+baseRadius = "12px"
+buttonRadius = "12px"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+baseFontSize = 15
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+metricValueFontSize = "2rem"
+metricValueFontWeight = 700
+
+[theme.light]
+primaryColor = "#0369A1"
+backgroundColor = "#F5FAFF"
+secondaryBackgroundColor = "#E6F1FB"
+textColor = "#0B1B2B"
+linkColor = "#0369A1"
+borderColor = "#CFE0F0"
+blueColor = "#0369A1"
+
+[theme.dark]
+primaryColor = "#0369A1"
+backgroundColor = "#0A1520"
+secondaryBackgroundColor = "#12222F"
+textColor = "#E8F1F8"
+linkColor = "#7DD3FC"
+borderColor = "#1F3445"
+blueColor = "#38BDF8"

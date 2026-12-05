@@ -34,9 +34,17 @@ def _get_api_key() -> str:
     return key
 
 
-def _request(endpoint: str, city: str) -> dict:
+def _location_params(city: str | None, lat: float | None, lon: float | None) -> dict:
+    if city:
+        return {"q": city}
+    if lat is not None and lon is not None:
+        return {"lat": lat, "lon": lon}
+    raise ValueError("Informe uma cidade ou as coordenadas (lat, lon).")
+
+
+def _request(endpoint: str, location: dict) -> dict:
     params = {
-        "q": city,
+        **location,
         "units": "metric",
         "lang": "pt_br",
         "appid": _get_api_key(),
@@ -49,14 +57,18 @@ def _request(endpoint: str, city: str) -> dict:
     if response.status_code == 401:
         raise ApiKeyError("Chave da API inválida ou ainda não ativada.")
     if response.status_code == 404:
-        raise CityNotFoundError(f"Cidade '{city}' não encontrada.")
+        place = location.get("q") or f"{location.get('lat')}, {location.get('lon')}"
+        raise CityNotFoundError(f"Local '{place}' não encontrado.")
     if not response.ok:
         raise WeatherApiError(f"Erro da API ({response.status_code}): {response.text}")
     return response.json()
 
 
-def get_current_weather(city: str) -> dict:
-    data = _request("weather", city)
+def get_current_weather(
+    city: str | None = None, *, lat: float | None = None, lon: float | None = None
+) -> dict:
+    """Tempo atual por nome de cidade ou por coordenadas."""
+    data = _request("weather", _location_params(city, lat, lon))
     weather = data["weather"][0]
     return {
         "city": data["name"],
@@ -67,12 +79,16 @@ def get_current_weather(city: str) -> dict:
         "description": weather["description"],
         "icon": weather["icon"],
         "wind_speed": data.get("wind", {}).get("speed", 0.0),
+        "lat": data["coord"]["lat"],
+        "lon": data["coord"]["lon"],
     }
 
 
-def get_forecast(city: str) -> list[dict]:
+def get_forecast(
+    city: str | None = None, *, lat: float | None = None, lon: float | None = None
+) -> list[dict]:
     """Previsão diária agregada a partir dos blocos de 3h (exclui o dia de hoje)."""
-    data = _request("forecast", city)
+    data = _request("forecast", _location_params(city, lat, lon))
     tz = timezone(timedelta(seconds=data["city"].get("timezone", 0)))
     today = datetime.now(tz).date()
 
